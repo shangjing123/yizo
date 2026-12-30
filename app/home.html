@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>映作 Yizo · 创作工作台</title><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script></head>
+<body>
+<header><div class="wrap bar"><a href="/" class="brand"><i><b></b><b></b><b></b></i> Yizo <span>映作</span></a><div class="right"><span class="local">本机运行</span><button id="config">连接设置 <span>↗</span></button></div></div></header>
+<main class="wrap">
+<div class="kicker">CREATOR WORKSPACE　/　01</div>
+<h1>今天想做点什么？</h1>
+<p class="sub">制作社交内容，或让数字人试播你的新文案。</p>
+<section>
+<a class="tile" href="/popost">
+<div class="art pop"><em>CONTENT　/　01</em><img src="/intro.svg" alt=""><div class="popstrip"><b>＋</b> 描述你想创作的内容 <strong>↑</strong></div></div>
+<div class="description"><h2>Popost <span>内容创作</span></h2><p>写文案、制作图片和视频，继续在画布里编辑。</p><div class="foot"><span id="popStatus">需要连接模型</span><b>进入 Popost　→</b></div></div>
+</a>
+<a class="tile purple" href="/live">
+<div class="art live"><em>LIVE STUDIO　/　02</em><div class="host"><img src="/host.png" alt=""><small>AI 合成内容</small></div><div class="caption">欢迎来到星悦广场！</div><div class="wave" aria-hidden="true">▂▅▃▇▆▃▅▇▃▂▅▂</div></div>
+<div class="description"><h2>映场 <span>数字人试播</span></h2><p>让小映念出台词、配合手势，演练接管并复盘。</p><div class="foot"><span>本机口播 · 无需密钥</span><b>进入映场　→</b></div></div>
+</a>
+</section>
+<article class="connect"><div class="keyicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-5-5 3-3m0 6 3-3"/></svg></div><div><h3 id="stateTitle">一把密钥，两个工作台</h3><p id="state">连接 AI Hub Max，即可在 Popost 创作并在映场生成口播稿。可用功能取决于模型权限。</p></div><button id="setup" class="solid">连接 API Key</button></article>
+<footer><span>YIZO STUDIO　·　v1.0　 /　 MAC</span><div><a href="/demo.mp4" target="_blank">观看 16 秒试播 ↗</a>　 <a href="/guide" target="_blank">操作图解 ↗</a></div></footer>
+</main>
+<dialog id="modal"><form id="form"><div class="dialog-head"><h2>共享模型设置</h2><button type="button" id="close" aria-label="关闭">×</button></div>
+<p>验证时仅读取 AI Hub Max 模型列表。对话与媒体生成由服务商按实际调用计费。</p>
+<div id="current"></div>
+<label for="key">AI Hub Max API Key</label><input type="password" id="key" name="key" placeholder="粘贴密钥" autocomplete="off" required maxlength="4096">
+<label class="check"><input type="checkbox" id="remember" checked>存入这台 Mac 的钥匙串，重启后自动连接</label>
+<p id="msg" role="status"></p>
+<div class="row"><button type="button" id="forget">断开并移除密钥</button><button class="solid" id="submit">验证并连接</button></div>
+<small>取消勾选后只在本次服务运行期间生效。映场本机朗读始终无需密钥。</small>
+</form></dialog></body></html>

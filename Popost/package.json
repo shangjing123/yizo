@@ -1,0 +1,19 @@
+{
+  "name": "popstudio-local-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node demo/server.mjs",
+    "test": "node verification/models/aihub.mjs && node verification/models/native.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "optionalDependencies": {
+    "@ffmpeg-installer/darwin-arm64": "4.1.5"
+  },
+  "dependencies": {
+    "opencode-ai": "1.19.6",
+    "popost": "4.6.34"
+  }
+}

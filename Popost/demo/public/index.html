@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PopStudio · 对话创作</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9.3 9.3 0 1 1 .5 7M12 7.5V12l3.5 2"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="m9 4 1-2h4l1 2 2 1 2.4.1 2 3.6-1.2 2.1v2.4l1.2 2.1-2 3.6L17 19l-2 1-1 2h-4l-1-2-2-1-2.4-.1-2-3.6 1.2-2.1v-2.4L2.6 8.7l2-3.6L7 5Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+    <symbol id="paperclip" viewBox="0 0 24 24"><path d="m20.5 11.5-8.3 8.3a6.2 6.2 0 1 1-8.8-8.7l8.2-8.2a4.3 4.3 0 0 1 6.2 6L9.5 17.2a2.1 2.1 0 0 1-3-3l7.8-7.8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" stroke-width="2.3"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="post" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/></symbol>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1h2a3 3 0 0 1 0 6h-2M6 3v1m4-2v2m4-1v1"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><path d="M3 10h18v9q0 2-2 2H5q-2 0-2-2zM3 10 2 5l18-3 1 5zM7 4l4 4m3-5 4 4M10 14l4 2-4 2z"/></symbol>
+  </svg>
+  <header>
+    <button class="brand" id="home" title="回到首页"><img src="/logo.svg" alt="">PopStudio</button>
+    <nav><a href="/" class="nav">映作首页</a>
+      <button id="new" class="nav" aria-label="新对话" hidden><svg><use href="#plus"/></svg><span>新对话</span></button>
+      <button id="past" class="nav" aria-label="历史对话"><svg><use href="#history"/></svg><span>历史对话</span></button>
+      <button id="set" class="nav" aria-label="设置"><svg><use href="#settings"/></svg><span>设置</span></button>
+    </nav>
+  </header>
+  <main>
+    <section id="intro">
+      <img src="/intro.svg" alt="" width="256" height="127">
+      <h1>今天想创作什么？</h1>
+    </section>
+    <section id="turns" aria-live="polite"></section>
+    <div id="bottom">
+      <form id="composer">
+        <div id="preview" aria-label="待发送附件" hidden></div>
+        <textarea id="prompt" aria-label="创作需求" rows="2" placeholder="说说想做什么，或添加图片、视频和参考链接…"></textarea>
+        <div class="tools">
+          <input type="file" multiple id="file" hidden>
+          <button type="button" id="attach" title="选择一个或多个文件"><svg><use href="#paperclip"/></svg>添加附件</button>
+          <button type="button" id="mode"><span id="modeText">连接模型</span><svg><use href="#down"/></svg></button>
+          <button type="submit" id="send" aria-label="发送"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </form>
+      <div id="alert" role="alert" hidden></div>
+      <section id="samples">
+        <button data-example="用 Popost 创作一组图文，我的内容是"><svg><use href="#post"/></svg>创作图文</button>
+        <button data-example="参考图文：请用 Popost 复刻图文结构和开头，我的内容是"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="13" height="14" rx="3"/><path d="M5 7Q3 7 3 9v9q0 3 3 3h9q2 0 2-1M11 13l3-4 4 4"/></svg>复刻图文</button>
+        <button data-example="参考视频：请用 Popost 复刻视频风格、结构和开头，我的内容是"><svg><use href="#film"/></svg>复刻视频</button>
+        <button data-example="把这个链接收藏到我的灵感 "><svg viewBox="0 0 24 24"><path d="M5 5q0-2 2-2h10q2 0 2 2v16l-7-5-7 5Z"/></svg>收藏灵感</button>
+      </section>
+
+    </div>
+  </main>
+  <aside id="panel" hidden>
+    <div><b>Popost</b><a id="fullCanvas" target="_blank" rel="noopener">在新窗口打开 ↗</a><button id="hideCanvas" aria-label="收起画布"><svg><use href="#cross"/></svg></button></div>
+    <iframe title="Popost 原生编辑器"></iframe>
+  </aside>
+  <footer id="version">Popost</footer>
+  <dialog id="prefs">
+    <form id="configure" novalidate>
+      <p><a href="/#connect">映作共享密钥 · 返回首页设置</a></p><div class="dialogHead"><h2>单独覆盖模型</h2><button type="button" data-close aria-label="关闭"><svg><use href="#cross"/></svg></button></div>
+      <label for="provider">模型服务商</label>
+      <select id="provider"><option value="aihubmax">AI Hub Max</option><option value="manual">分别配置 · Popost 官方及其他服务</option></select>
+      <div id="hub">
+        <label for="hubKey">API Key</label>
+        <div class="modelRow">
+          <input id="hubKey" type="password" placeholder="粘贴 AI Hub Max 的 Key" autocomplete="off" spellcheck="false">
+          <button type="button" id="hubVerify">验证并连接</button>
+        </div>
+        <p id="hubHint">只读取可用模型，自动匹配对话、生图和视频。验证时不会生成内容。</p>
+        <div id="hubMatches" hidden>
+          <div id="hubStatus" role="status"></div>
+          <div id="hubChoices"></div>
+          <button id="addGroup" type="button" hidden>＋ 补充分组 Key</button>
+          <div id="groupRow" class="modelRow" hidden>
+            <input type="password" id="groupKey" aria-label="补充分组 Key" autocomplete="off" placeholder="粘贴其他分组的 Key">
+            <button type="button" id="groupVerify">验证并补充</button>
+          </div>
+        </div>
+        <div class="hubFoot"><span>此处为单独配置，仅当前页生效</span><a href="https://api.aihubmax.com/" target="_blank" rel="noopener noreferrer">前往控制台 ↗</a></div>
+      </div>
+      <div id="tabs" role="group" aria-label="模型类型"><button type="button" data-kind="chat">对话</button><button type="button" data-kind="image">生图</button><button type="button" data-kind="video">视频</button></div>
+      <div id="models"></div>
+      <p id="configError" role="alert" hidden></p>
+      <button class="primary" id="saveModels" type="submit">保存设置</button>
+    </form>
+  </dialog>
+  <dialog id="archive">
+    <div class="dialogHead"><h2>历史对话</h2><button data-close aria-label="关闭"><svg><use href="#cross"/></svg></button></div>
+    <div id="historyList"></div>
+  </dialog>
+  <dialog id="zoom"><button data-close aria-label="关闭大图"><svg><use href="#cross"/></svg></button><img alt="图文大图"></dialog>
+</body>
+</html>

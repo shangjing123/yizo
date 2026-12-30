@@ -153,6 +153,23 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
   const [tab, setTab] = useState(0);
   const [draft, setDraft] = useState(["", ""]);
   const [menu, setMenu] = useState(false);
+  const [writing,setWriting]=useState(false);
+  async function writeCopy(){
+    const before=draft[0].trim();
+    if(!before)return notify("请先在口播框写下商品或活动要点");
+    if(!window.confirm("将这段文字交给 AI Hub Max 生成口播稿，可能产生模型费用。生成后仅填入输入框，确认继续吗？"))return;
+    setWriting(true);
+    try{
+      const result=await fetch("/api/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:before})});
+      const data=await result.json();
+      if(!result.ok)throw new Error(data.error||"生成失败，请重试");
+      if(editor.current?.getAttribute("aria-label")==="口播内容" && editor.current?.value.trim()===before){
+        setDraft(old=>[data.text,old[1]]);
+        notify("口播稿已填入，请核对价格和规则后再播报");
+      }else notify("输入框内容已改变，保留当前文案");
+    }catch(error){notify(error instanceof Error?error.message:"暂时无法生成文案")}
+    finally{setWriting(false)}
+  }
   useEffect(() => {
     if (!menu) return;
     const close = (e: KeyboardEvent) => {
@@ -352,7 +369,7 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
                   只播输入
                 </label>
               )}
-              {!tab && <small>{studioVoice ? "本机语音 · 实时口型" : "系统语音 · 估算口型"}</small>}
+              {!tab && (studioVoice?<button className="ai-copy" type="button" disabled={writing||!!s.end} onClick={writeCopy}>{writing?"生成中…":"✦ AI 写口播"}</button>:<small>系统语音 · 估算口型</small>)}
               <span>{draft[tab].length} / 200</span>
             </div>
           </div>

@@ -1,0 +1,23 @@
+{
+  "name": "yizo-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node app/launch.mjs",
+    "build": "node build-trial.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs src/trial/__tests__/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "0.545.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "vite": "6.4.6"
+  }
+}

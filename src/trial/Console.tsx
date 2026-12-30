@@ -279,7 +279,7 @@ export default function Console() {
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <Brand />
+          <Brand />{studioVoice&&<a href="/" className="yizo-home">映作首页</a>}
           <div className="separator" />
           <nav>
             {["直播导播台", "试播复盘"].map((label, i) => (

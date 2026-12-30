@@ -2098,3 +2098,7 @@ dialog:has(.video-library) {
     white-space: nowrap;
   }
 }
+
+.ai-copy,.yizo-home{color:#6045da;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;border-radius:6px;background:#f1eeff;padding:3px 7px}
+.ai-copy:hover,.yizo-home:hover{background:#e6e0ff}
+@media (max-width:760px){.yizo-home{display:none}}
