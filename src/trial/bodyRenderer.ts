@@ -155,7 +155,9 @@ export function makeRenderer() {
     limb();
   }
 
-  function render(p: Posture, source: HTMLCanvasElement | HTMLVideoElement) {
+  const framing = loc("framing");
+  function render(p: Posture, source: HTMLCanvasElement | HTMLVideoElement, scale=1) {
+    g.uniform1f(framing,scale);
     if (g.isContextLost()) throw Error("图形上下文丢失");
     bind(2, face);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, source);

@@ -1,0 +1,161 @@
+.remake header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.remake header > div {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: min(1020px, 91%);
+  margin: auto;
+}
+.remake a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.remake a:first-child {
+  margin-right: auto;
+}
+.remake main {
+  width: min(980px, 90%);
+  margin: 5vh auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 38%);
+  align-items: start;
+  gap: 10%;
+}
+.remake h1 {
+  font-size: 34px;
+  margin: 10px 0;
+}
+.remake p,
+.remake .legend {
+  color: #68718a;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 14px 0;
+}
+.remake .legend {
+  text-align: center;
+  font-size: 13px;
+}
+.remake fieldset {
+  padding: 0;
+  margin: 24px 0;
+  border: 0;
+  min-width: 0;
+}
+.remake .vertical {
+  aspect-ratio: 9/16;
+  overflow: hidden;
+  border-radius: 20px;
+  position: relative;
+  background: #251c40;
+  color: white;
+}
+.remake .vertical > *:not(span) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.remake .vertical span {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: #1b152496;
+  border-radius: 7px;
+  padding: 6px 12px;
+}
+.source-file {
+  position: relative;
+  background: white;
+  display: grid;
+  place-items: center;
+  padding: 34px 8px;
+  gap: 10px;
+  border: 1.5px dashed #b3a7ea;
+  color: #5a3bca;
+  border-radius: 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.source-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.source-file span {
+  font-size: 13px;
+  color: #68718a;
+}
+.remake .with-offer {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 22px 0 10px;
+  font-weight: 600;
+}
+.remake input[type="checkbox"] {
+  accent-color: var(--brand);
+}
+.record-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+.record-info label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #515774;
+  font-size: 13px;
+}
+.remake textarea,
+.record-info input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #dadce8;
+  border-radius: 8px;
+  background: white;
+}
+.remake textarea {
+  min-height: 144px;
+  line-height: 1.75;
+  resize: vertical;
+  margin: 0 0 9px;
+}
+.remake .split button {
+  color: var(--brand);
+}
+.film-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.remake .film-actions .btn {
+  padding: 0 26px;
+  height: 46px;
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .remake main {
+    display: block;
+  }
+  .remake aside {
+    width: min(92%, 350px);
+    margin: auto;
+  }
+  .remake header > div {
+    gap: 15px;
+  }
+}

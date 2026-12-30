@@ -24,8 +24,8 @@ $('#close').onclick=()=>viewer.close();
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 const items=[
  ['studio','映作首页','在本机连接一次 API Key。可用模型会按对话、图片和视频分别显示。'],
- ['popost','Popost 内容创作','从需求、文件或参考链接开始创作。调用外部媒体模型前，核对素材与费用。'],
- ['live','映场数字人试播','看小映配合台词举券，或切换手势。模拟售后客诉，接管后导出介入记录。']
+ ['create','映作内容创作','导入 TXT 或粘贴稿件，估算时长。将稿件送到导播台，也可带回创作页编辑。'],
+ ['live','映作数字人试播','选择商品场景，设置价格、图片和配乐。播报途中可插入助播录音，结束后导出介入记录。']
 ];
 const tabs=[...document.querySelectorAll('.tabs button')];
 for(const [i,b] of tabs.entries()) b.onclick=()=>{

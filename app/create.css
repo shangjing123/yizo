@@ -1,0 +1,179 @@
+body {
+  background: #f5f6fb;
+}
+nav,
+.toolset,
+.sheethead,
+.sendline,
+.livehead,
+.scriptstats {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+nav {
+  height: 100%;
+  gap: 34px;
+}
+nav b {
+  box-shadow: inset 0 -3px #5546da;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  color: #5948df;
+}
+#connection,
+.toolset button,
+small,
+#notice {
+  font-size: 13px;
+  color: #667086;
+}
+.manuscript {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26%;
+  gap: 5.5%;
+  padding-top: 52px;
+}
+.sheethead,
+.sendline {
+  justify-content: space-between;
+}
+.sheethead h1 {
+  font-size: 30px;
+  letter-spacing: 0;
+}
+.toolset {
+  gap: 10px;
+}
+.toolset button {
+  background: none;
+  border: 0;
+  padding: 5px 6px;
+}
+.page {
+  margin: 18px 0 22px;
+  background: white;
+  box-shadow: 0 8px 36px #202c6f09;
+  border: 1px solid #dfe4f0;
+  border-radius: 18px;
+  padding: 25px 28px 18px;
+}
+textarea {
+  border: 0;
+  resize: vertical;
+  min-height: 240px;
+  width: 100%;
+  font:
+    17px/2.05 "PingFang SC",
+    system-ui,
+    sans-serif;
+  color: #1c2345;
+  background: transparent;
+  outline: 0;
+  height: clamp(335px, 47vh, 630px);
+}
+textarea::placeholder {
+  color: #939bb1;
+}
+.page:focus-within {
+  border-color: #8379ed;
+}
+.page .row {
+  border-top: 1px solid #ebecf6;
+  padding-top: 14px;
+}
+#rewrite {
+  background: #f1efff;
+  color: #5541c3;
+  border: none;
+  font-size: 14px;
+}
+.sendline .solid {
+  padding: 13px 20px;
+  white-space: nowrap;
+  background: #5948df;
+}
+aside {
+  padding-top: 76px;
+}
+aside p {
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.livehead img {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+.livehead strong {
+  font-size: 20px;
+}
+.scriptstats {
+  gap: 32%;
+  padding: 21px 0 18px;
+  border-bottom: 1px solid #dde2ec;
+}
+.scriptstats b {
+  display: block;
+  font: 600 25px/1.5 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.guidance,
+.extra {
+  padding: 22px 0;
+  border: 0;
+  border-bottom: 1px solid #dde2ec;
+  display: block;
+  background: none;
+  border-radius: 0;
+  text-align: left;
+  width: 100%;
+}
+.extra b {
+  color: #5146bb;
+  font-size: 15px;
+}
+button:hover,
+.extra:hover b {
+  color: #304cfe;
+}
+button.solid:hover {
+  color: white;
+  filter: brightness(0.93);
+}
+@media (max-width: 810px) {
+  .manuscript {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-top: 18px;
+  }
+  aside {
+    padding-top: 26px;
+  }
+  nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  #connection {
+    display: none;
+  }
+  .page {
+    padding: 15px;
+  }
+  .sheethead h1 {
+    font-size: 22px;
+  }
+  .toolset {
+    gap: 2px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .sendline {
+    gap: 6px;
+  }
+}

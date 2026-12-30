@@ -1,3 +1,4 @@
+import { Sign, ShopPanel, type Shop } from "./Shop";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -20,6 +21,7 @@ import { compositor, readyFace } from "./liveFace";
 import { director } from "./bodyMotion";
 import { makeRenderer, readyBody } from "./bodyRenderer";
 import { liveSpeech, studioVoice, unlockVoice, type PerformanceSample } from "./liveVoice";
+import type { Progress } from "./rundown";
 import { rest } from "./articulation";
 import VideoLibrary from "./VideoLibrary";
 import { presenterBeat, presenterCaption, presenterClip, presenterReady } from "./presenter";
@@ -44,8 +46,9 @@ export default function Preview({
   visible: boolean;
   next: () => void;
   release: (id: number) => void;
-  speaking: (id: number) => void;
+  speaking: (position: Progress & { id: number }) => void;
 }) {
+  const [shop, apply] = useState<Shop>();
   const [sub, setSub] = useState(true);
   const [sound, setSound] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -65,7 +68,7 @@ export default function Preview({
   const { phase, text } = current(s, now);
   const pose = s.motion && s.motion.until > now ? s.motion.pose : "";
   const waiting = !!s.end || phase === "等待人工口播" || phase === "等待输入";
-  const inserted = s.line && s.line.until > now ? s.line.until : 0;
+  const inserted = s.line && (s.line.live || s.line.until > now) ? s.line.until : 0;
   const localClip = inserted ? s.line?.clipUrl : undefined;
   const live = !!(inserted && s.line?.live);
   const clip = !live && !waiting && !unavailable && !s.fault ? (localClip ?? presenterClip(text)) : undefined;
@@ -78,7 +81,13 @@ export default function Preview({
       ? 1 - (s.line.until - now) / Math.max(10000, s.line.text.length * 320)
       : ((now - s.start - s.idleMs) % 12000) / 12000;
   const rig = !s.end && !s.fault && !localClip;
-  const scene = { motion: pose ? s.motion : undefined, clip, text, restrained: !!s.restrained };
+  const scene = {
+    commerce: !!shop,
+    motion: pose ? s.motion : undefined,
+    clip,
+    text,
+    restrained: !!s.restrained,
+  };
   const stage = useRef(scene);
   stage.current = scene;
   const voiceOn = rig && !clip && !waiting && (live || sound);
@@ -176,9 +185,9 @@ export default function Preview({
                 const beat = movie
                   ? presenterBeat(state.text, movie.currentTime, movie.duration)
                   : frame.beat;
-                const body = drive(sec, beat, state.motion, state.restrained);
+                const body = drive(sec, beat, state.motion, state.restrained, state.commerce);
                 const face = movie ?? paint(frame, sec, []);
-                const canvas = renderer.render(body, face);
+                const canvas = renderer.render(body, face, state.commerce ? 0.722 : 1);
                 for (const target of targets) target?.getContext("2d")?.drawImage(canvas, 0, 0);
               } catch {
                 fallback();
@@ -229,12 +238,13 @@ export default function Preview({
     }
     let disposed = false;
     const cancel = liveSpeech(text, {
+      repeat: !!s.line?.repeat && live,
       frame: (read) => {
         sample.current = read;
       },
-      caption: (line) => {
+      caption: (line, { index, count, round }) => {
         if (disposed) return;
-        speaking(inserted);
+        speaking({ id: inserted, text: line, index, count, round });
         setCaption({ id: inserted, line });
       },
       done: (error) => {
@@ -285,7 +295,7 @@ export default function Preview({
       setExpanded(true);
       return;
     }
-    w.document.title = "映场 · 模拟试播预览";
+    w.document.title = "映作 · 模拟试播预览";
     document
       .querySelectorAll('style, link[rel="stylesheet"]')
       .forEach((el) => w.document.head.appendChild(el.cloneNode(true)));
@@ -294,7 +304,8 @@ export default function Preview({
   }
   function screen(clean: boolean) {
     return (
-      <div className={"screen" + (clean ? " clean" : "")}>
+      <div className={"screen" + (clean ? " clean" : "") + (shop && rig ? " retail" : "")}>
+        {shop && rig && <Sign shop={shop} />}
         <div className="portrait" role="img" aria-label={"数字人主播 " + (pose || "小映")} />
         {clip && (
           <video
@@ -431,27 +442,33 @@ export default function Preview({
       <div className="quality">
         <span className={s.fault ? "red" : s.end ? "" : "green"}>
           <Signal size={17} strokeWidth={3} />
-          {s.end ? "已结束" : s.fault ? "重连中" : "推流稳定"}
+          {s.end ? "已结束" : s.fault ? "重连中" : "本机试播"}
         </span>
-        <span>{rig ? "竖屏" : "1080P"}</span>
+        {studioVoice && (
+          <ShopPanel shop={shop} apply={apply} active={active && rig && !s.manual} notify={notify} />
+        )}
         <i />
         <span>{rig ? (fps ? fps + " FPS" : "加载中") : localClip ? "MP4" : "—"}</span>
-        <i />
-        <span>
-          {rig && (live || waiting || voiceOn)
-            ? studioVoice
-              ? "实时口型"
-              : "估算口型"
-            : s.fault || waiting
-              ? "—"
-              : localClip
-                ? "本地成片"
-                : clip
-                  ? "口型已合成"
-                  : presenterReady
-                    ? "静态预览"
-                    : "42 ms"}
-        </span>
+        {!shop && (
+          <>
+            <i />
+            <span>
+              {rig && (live || waiting || voiceOn)
+                ? studioVoice
+                  ? "实时口型"
+                  : "估算口型"
+                : s.fault || waiting
+                  ? "—"
+                  : localClip
+                    ? "本地成片"
+                    : clip
+                      ? "口型已合成"
+                      : presenterReady
+                        ? "静态预览"
+                        : "42 ms"}
+            </span>
+          </>
+        )}
       </div>
       {popup && !popup.closed && createPortal(screen(true), popup.document.body)}
     </section>

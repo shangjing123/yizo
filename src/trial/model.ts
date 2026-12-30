@@ -95,7 +95,7 @@ export interface Session {
   queue: Message[];
   events: Entry[];
   manual?: { reason: string };
-  line?: { phase: string; text: string; until: number; clipUrl?: string; live?: boolean };
+  line?: { phase: string; text: string; until: number; clipUrl?: string; live?: boolean; repeat?: boolean };
   restrained?: boolean;
   motion?: { pose: string; until: number };
   fault?: { name: string; until: number; caseId: string };
@@ -120,7 +120,7 @@ export function stats(s: Session, now: number) {
 }
 export function current(s: Session, now: number) {
   if (s.end) return { phase: "试播已结束", text: "本场记录已保存，可在试播复盘中查看。" };
-  if (s.line && s.line.until > now) return s.line;
+  if (s.line && (s.line.live || s.line.until > now)) return s.line;
   if (s.manual) return { phase: "等待人工口播", text: "数字人已暂停自动讲解，请在口播区输入回复。" };
   if (s.inputOnly) return { phase: "等待输入", text: "在口播区输入文字，按回车让小映开口。" };
   const slot = s.presenterIndex ?? Math.max(0, Math.floor((now - s.start - s.idleMs) / 12000));
@@ -270,11 +270,11 @@ export function cue(
         },
   );
 }
-// Speech owns the end time. The upper bound only recovers from a stalled system voice.
-export function speakLine(s: Session, at: number, text: string, target?: number) {
+// For live speech use a negative start timestamp as a unique cue ID. Only completion or explicit cancellation ends it.
+export function speakLine(s: Session, at: number, text: string, target?: number, repeat = false) {
   if (!text.trim() || s.end || s.fault) return s;
   const result = cue(s, at, "口播插播", text, text, target);
-  return { ...result, line: { ...result.line!, live: true, until: at + 180000 } };
+  return { ...result, line: { ...result.line!, live: true, repeat, until: Math.min(-at - 1, (s.line?.until ?? 0) - 1) } };
 }
 export function simulate(s: Session, at: number, name: Scenario) {
   if (s.end) return s;

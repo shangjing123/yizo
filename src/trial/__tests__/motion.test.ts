@@ -68,3 +68,14 @@ test("手势与口播互不打断，人工接管同时清空两者", () => {
   assert.equal(manual.line, undefined);
   assert.equal(manual.motion, undefined);
 });
+
+test("商品场景降低手势频率且不展示固定面值道具", () => {
+  const move = director();
+  const poses = Array.from({length: 30*30}, (_,i) => {
+    const t=i/30;
+    return move(t,{...talk(t),text:"今天这张团购券，二十五块八。"},undefined,false,true);
+  });
+  assert.ok(poses.every(p=>p.gesture==="explain"));
+  const fraction=poses.filter(p=>p.lift>.5).length/poses.length;
+  assert.ok(fraction>.06 && fraction<.25);
+});

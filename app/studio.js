@@ -10,9 +10,9 @@ const request=async(path,data)=>{
 function show(s){
  state=s;
  const summary=Object.entries({chat:'对话',image:'生图',video:'视频'}).map(([id,label])=>label+' · '+(s.models[id]||'未授权或未匹配')).join('　');
- $('popStatus').textContent=s.connected?'共享模型已连接':'需要连接模型';
- $('stateTitle').textContent=s.connected?'AI Hub Max 已连接':'一把密钥，两个工作台';
- $('state').textContent=s.connected?summary:s.warning||'连接 AI Hub Max，同一份配置用于 Popost 创作与映场写稿。可用功能取决于模型权限。';
+ $('popStatus').textContent=s.connected?'共享模型已连接':'本机写稿 · 无需密钥';
+ $('stateTitle').textContent=s.connected?'AI Hub Max 已连接':'一把密钥，两端共用';
+ $('state').textContent=s.connected?summary:s.warning||'连接 AI Hub Max，同一份配置用于 内容创作和直播写稿。可用功能取决于模型权限。';
  $('current').textContent=s.connected?summary:'';
  $('setup').textContent=s.connected?'管理连接':'连接 API Key';
  $('forget').hidden=!s.connected&&!s.warning;

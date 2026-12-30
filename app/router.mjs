@@ -5,10 +5,16 @@ import {InputError} from '../Popost/demo/aihub.mjs';
 export const shared=makeShared();
 export const voicePort=18826;
 const files={
+ '/bed.m4a':['./bed.m4a','audio/mp4'],
+ '/create':['./create.html','text/html; charset=utf-8'],
+ '/create.js':['./create.js','text/javascript; charset=utf-8'],
+ '/create.css':['./create.css','text/css'],
+ '/favicon.ico':['./mark.svg','image/svg+xml'],
+ '/remake':['../映场/面试视频/映场-视频导播台.html','text/html; charset=utf-8'],
  '/':['./home.html','text/html; charset=utf-8'],
  '/studio.css':['./studio.css','text/css'],
  '/studio.js':['./studio.js','text/javascript'],
- '/demo.mp4':['../映场/数字人口型/小映 · 自然动作试播.mp4','video/mp4'],
+ '/demo.mp4':['../映场/数字人口型/小映 · 商品场景试播.mp4','video/mp4'],
  '/guide':['../映场/映场-数字人直播操作图解.html','text/html; charset=utf-8'],
  '/host.png':['../运行组件/portrait.png','image/png']
 };

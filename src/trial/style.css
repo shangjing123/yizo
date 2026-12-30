@@ -2102,3 +2102,29 @@ dialog:has(.video-library) {
 .ai-copy,.yizo-home{color:#6045da;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;border-radius:6px;background:#f1eeff;padding:3px 7px}
 .ai-copy:hover,.yizo-home:hover{background:#e6e0ff}
 @media (max-width:760px){.yizo-home{display:none}}
+
+.voice-actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.hold,.recover{font-weight:600;font-size:12px;color:#6246cf}
+.controls .tabs .go-create{margin-left:auto;font-size:13px;color:#5845cd}
+.draft-tools{flex-wrap:wrap;gap:6px 11px}
+.editor .draft-tools .over-limit{color:#c32341}
+@media(max-width:1280px){.controls .tabs{gap:14px}.controls .tabs button{font-size:13px}.voice-actions{gap:6px}.voice strong{font-size:12px}}
+@media(max-width:540px){.controls .tabs{gap:10px}.controls .tabs svg{display:none}.controls .tabs button{font-size:12px}}
+
+.quality .shop-toggle{color:var(--brand);font-weight:600;font-size:12px;white-space:nowrap}
+.quality:has(.shop-toggle:nth-of-type(2)){gap:6px}
+.quality:has(.shop-toggle:nth-of-type(2)) span:first-child{font-size:0;gap:0}
+.shop-form{display:grid;gap:13px}
+.shop-form label{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:7px;font-size:13px}
+.shop-form input{border:1px solid #dddff0;border-radius:8px;min-width:0;width:100%;padding:8px;accent-color:#6047d4}
+.shop-form>button{color:var(--brand);font-size:13px;justify-self:start;overflow-wrap:anywhere}
+.shop-sign{position:absolute;inset:0;background:linear-gradient(180deg,#532692e6 0,#97529ddd 11%,#ffaa7166 23%,transparent 34%);pointer-events:none;z-index:0}
+.offer-heading{position:absolute;top:8.8%;width:100%;text-align:center;font-size:5.35cqw;line-height:1.3;font-weight:800;text-shadow:0 2px 6px #34134c4a}
+.offer-paper{position:absolute;inset:14.5% 9% auto;height:13%;display:flex;gap:3cqw;align-items:center;background:#fffdf5;border-radius:3cqw;box-shadow:0 1.2cqw 0 #ff965b,0 2cqw 4cqw #702e6533;padding:2cqw 3.4cqw}
+.offer-paper img,.ticket{height:18.5cqw;width:18.5cqw;flex:none;object-fit:cover;border-radius:2cqw}
+.ticket{background:linear-gradient(150deg,#f89136,#ee4436);display:grid;place-content:center;font-size:5.4cqw;line-height:1.12;font-weight:850;transform:rotate(-4deg)}
+.offer-paper b{font-size:3.65cqw;display:block;color:#352738;line-height:1.18;overflow-wrap:anywhere}
+.offer-paper strong{display:block;color:#e85119;font:bold 7.6cqw/1.1 system-ui}
+.shop-sign>span{position:absolute;bottom:0;left:0;right:0;text-align:center;background:linear-gradient(105deg,#6535ba,#b848a0);padding:2cqw 1cqw;font-size:3.5cqw;line-height:1.4;font-weight:600}
+.retail .video-buttons{bottom:6.7%}.retail .subtitles{bottom:14%;z-index:1}
+.retail.clean .subtitles{bottom:8%}

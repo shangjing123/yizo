@@ -34,7 +34,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.headers.host!==host||req.headers.origin&&req.headers.origin!==origin)return json(403,{});
     const url=new URL(req.url,origin),p=url.pathname;
     if(req.method==='POST'&&req.headers.origin!==origin)return json(403,{});
-    if(p==='/live'||p==='/guide')res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; media-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+    if(p==='/live'||p==='/remake'||p==='/guide')res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; media-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
     if(req.method==='POST'&&p==='/api/disconnect')closeAll();
     if(await route(p,req,res,json))return;
     if(req.method==='GET'&&p==='/health')return json(200,{name:'PopStudio',suite:'Yizo',...info});

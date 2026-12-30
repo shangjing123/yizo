@@ -335,7 +335,14 @@ function textBody(text){
   p.append(text.slice(start));return p;
 }
 function renderEvent(parent,event){
-  if(event.type==='text'){parent.append(textBody(event.text));return;}
+  if(event.type==='text'){
+    parent.append(textBody(event.text));
+    if(event.text?.trim())parent.append(button('送回映作编辑',()=>{
+      if(event.text.length>20000)return notify('请选取两万字以内的段落。');
+      sessionStorage.setItem('yizo-transfer-create',event.text);location.assign('/create');
+    }));
+    return;
+  }
   if(event.type==='file'){
     const url='/artifact/'+chat.id+'?file='+encodeURIComponent(event.path);
     if(/\.(png|jpe?g|webp|gif)$/i.test(event.path)){
@@ -495,3 +502,9 @@ composer.onsubmit=async e=>{
   }catch(error){setBusy(false);notify(error.message);}
 };
 fetch('/health').then(r=>r.json()).then(data=>{$('version').textContent='Popost '+data.version;}).catch(()=>notify('工作台服务尚未启动。'));
+
+if(location.hash==='#draft'){
+ const text=sessionStorage.getItem('yizo-native-draft');
+ if(text){box.value=text;size();sessionStorage.removeItem('yizo-native-draft');}
+ history.replaceState(null,'','/popost');
+}

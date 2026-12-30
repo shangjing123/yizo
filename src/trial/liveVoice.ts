@@ -3,23 +3,44 @@ import characters from "./media/mandarin.txt?raw";
 import { readyFace } from "./liveFace";
 
 import { speechPower, type Beat } from "./bodyMotion";
+import { rundown, pauseBetween, LOOKAHEAD, type Progress } from "./rundown";
 export type PerformanceSample = Mouth & { beat?: Beat };
 
 export const studioVoice = location.hostname === "127.0.0.1" && location.pathname === "/live";
 let audio: AudioContext | undefined;
+let mixer: GainNode | undefined;
+let ducked = false;
+export function duckVoice(on: boolean) {
+  ducked = on;
+  if (!mixer || !audio) return;
+  const t = audio.currentTime;
+  mixer.gain.cancelScheduledValues(t);
+  mixer.gain.setTargetAtTime(on ? 0.33 : 1, t, on ? 0.035 : 0.13);
+}
 
 // Resume during the actual Send gesture, before awaiting the server or starting React effects.
 export function unlockVoice() {
   if (!studioVoice || !window.AudioContext) return;
   audio ??= new AudioContext({ latencyHint: "interactive" });
+  if (!mixer) {
+    mixer = audio.createGain();
+    mixer.gain.value = ducked ? 0.33 : 1;
+    mixer.connect(audio.destination);
+  }
   void audio.resume().catch(() => {});
 }
+export async function pauseVoice(pause: boolean) {
+  if (!audio) return;
+  if (pause) await audio.suspend();
+  else await audio.resume();
+}
 interface Callbacks {
+  repeat?: boolean;
   frame: (sample: () => PerformanceSample) => void;
-  caption: (line: string) => void;
+  caption: (line: string, position: Progress) => void;
   done: (error?: string) => void;
 }
-interface Take {
+interface Take extends Progress {
   text: string;
   at: number;
   end: number;
@@ -36,7 +57,9 @@ interface Result {
 export function liveSpeech(text: string, cb: Callbacks) {
   const control = new AbortController();
   const { signal } = control;
-  const parts = phrases(text);
+  const parts = phrases(text).filter((line) => /[\p{L}\p{N}]/u.test(line));
+  let wake: (() => void) | undefined;
+  let nextIndex = 1;
   let fallback: SpeechSynthesisUtterance | undefined;
   const nodes = new Set<AudioBufferSourceNode>();
   let watchdog = 0;
@@ -73,7 +96,7 @@ export function liveSpeech(text: string, cb: Callbacks) {
       if (signal.aborted) return;
       window.clearTimeout(watchdog);
       reset(0);
-      cb.caption(line);
+      cb.caption(line, { text: line, index: index + 1, count: parts.length, round: 1 });
       const started = performance.now();
       const read = () => {
         const t = (performance.now() - mark) / 1000;
@@ -124,6 +147,7 @@ export function liveSpeech(text: string, cb: Callbacks) {
   }
 
   async function play() {
+    if (!parts.length) return report("请输入中文、英文或数字");
     if (!studioVoice) return browserVoice(0);
     const ctx = audio;
     if (!ctx) return report("请在口播区点按发送，启用声音");
@@ -136,12 +160,13 @@ export function liveSpeech(text: string, cb: Callbacks) {
     let queued = true;
     // One audio clock drives both windows. Advance the caption only when its buffer begins.
     cb.frame(() => {
+      if (ctx.state !== "running") return rest;
       const t = ctx.currentTime;
       const current = timeline.find((take) => t >= take.at && t < take.end);
       if (!current) return rest;
       if (current !== highlighted) {
         highlighted = current;
-        cb.caption(current.text);
+        cb.caption(current.text, current);
       }
       const time = t - current.at;
       return {
@@ -149,16 +174,33 @@ export function liveSpeech(text: string, cb: Callbacks) {
         beat: { text: current.text, time, duration: current.end - current.at, power: current.power(time) },
       };
     });
-    for (const line of parts) {
+    async function synthesize(line: string) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const response = await fetch("/api/speak", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: line }),
+            signal: AbortSignal.any([signal, AbortSignal.timeout(18000)]),
+          });
+          if (response.status === 422) throw new RangeError("读音不支持");
+          if (!response.ok) throw Error("配音失败");
+          return (await response.json()) as Result;
+        } catch (error) {
+          if (signal.aborted || error instanceof RangeError || attempt === 2) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+        }
+      }
+    }
+    for (const phrase of rundown(parts, !!cb.repeat)) {
+      if (nodes.size >= LOOKAHEAD)
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
       if (signal.aborted) return;
-      const response = await fetch("/api/speak", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: line }),
-        signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
-      });
-      if (!response.ok) throw Error("配音失败");
-      const { audio: encoded, phones, ends, rate }: Result = await response.json();
+      nextIndex = phrase.index;
+      const line = phrase.text;
+      const { audio: encoded, phones, ends, rate } = await synthesize(line);
       if (signal.aborted) return;
       const bytes = Uint8Array.from(atob(encoded), (v) => v.charCodeAt(0));
       const samples = new Int16Array(bytes.buffer);
@@ -168,15 +210,21 @@ export function liveSpeech(text: string, cb: Callbacks) {
       const mouth = trajectory(phones, ends, pcm, rate);
       const source = ctx.createBufferSource();
       source.buffer = track;
-      source.connect(ctx.destination);
+      source.connect(mixer ?? ctx.destination);
       const previous = timeline.at(-1);
       const at = Math.max(
         ctx.currentTime + 0.025,
-        previous ? previous.end + (/[。！？!?]$/.test(previous.text) ? 0.12 : 0.015) : 0,
+        previous ? previous.end + pauseBetween(previous.text, phrase.index) : 0,
       );
-      timeline.push({ at, end: at + track.duration, mouth, text: line, power: speechPower(pcm, rate) });
+      const take = { ...phrase, at, end: at + track.duration, mouth, power: speechPower(pcm, rate) };
+      timeline.push(take);
       source.onended = () => {
         nodes.delete(source);
+        const i = timeline.indexOf(take);
+        if (i >= 0) timeline.splice(i, 1);
+        if (highlighted === take) highlighted = undefined;
+        wake?.();
+        wake = undefined;
         source.disconnect();
         if (!queued && !nodes.size && !signal.aborted) cb.done();
       };
@@ -196,15 +244,15 @@ export function liveSpeech(text: string, cb: Callbacks) {
       } catch {
         if (signal.aborted) return;
         if (!spoken && !studioVoice) return report("无法使用本机语音");
-        report(
-          spoken ? "后续口播合成中断，请重新发送剩余内容" : "合成失败，请检查文字或重开「启动实时口播」",
-        );
+        report("第 " + nextIndex + " 句合成失败，请检查该句文字或语音服务。原稿可在口播区找回。");
       }
     },
     () => report("口型素材加载失败，请重新打开导播台"),
   );
   return () => {
     control.abort();
+    wake?.();
+    wake = undefined;
     clearTimeout(watchdog);
     for (const node of nodes) {
       node.onended = null;

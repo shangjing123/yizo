@@ -1,3 +1,4 @@
+import { MAX_SCRIPT, transferDraft, transferredDraft } from "./rundown";
 import { actions } from "./bodyMotion";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -153,22 +154,40 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
   const [tab, setTab] = useState(0);
   const [draft, setDraft] = useState(["", ""]);
   const [menu, setMenu] = useState(false);
-  const [writing,setWriting]=useState(false);
-  async function writeCopy(){
-    const before=draft[0].trim();
-    if(!before)return notify("请先在口播框写下商品或活动要点");
-    if(!window.confirm("将这段文字交给 AI Hub Max 生成口播稿，可能产生模型费用。生成后仅填入输入框，确认继续吗？"))return;
+  const [repeat, setRepeat] = useState(false);
+  const [lastText, setLastText] = useState("");
+  const [writing, setWriting] = useState(false);
+  async function writeCopy() {
+    const before = draft[0].trim();
+    if (before.length > 200) return notify("AI 写口播仅接收 200 字内要点，长稿可直接播出或送去创作");
+    if (!before) return notify("请先在口播框写下商品或活动要点");
+    if (
+      !window.confirm(
+        "将这段文字交给 AI Hub Max 生成口播稿，可能产生模型费用。生成后仅填入输入框，确认继续吗？",
+      )
+    )
+      return;
     setWriting(true);
-    try{
-      const result=await fetch("/api/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:before})});
-      const data=await result.json();
-      if(!result.ok)throw new Error(data.error||"生成失败，请重试");
-      if(editor.current?.getAttribute("aria-label")==="口播内容" && editor.current?.value.trim()===before){
-        setDraft(old=>[data.text,old[1]]);
+    try {
+      const result = await fetch("/api/script", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: before }),
+      });
+      const data = await result.json();
+      if (!result.ok) throw new Error(data.error || "生成失败，请重试");
+      if (
+        editor.current?.getAttribute("aria-label") === "口播内容" &&
+        editor.current?.value.trim() === before
+      ) {
+        setDraft((old) => [data.text, old[1]]);
         notify("口播稿已填入，请核对价格和规则后再播报");
-      }else notify("输入框内容已改变，保留当前文案");
-    }catch(error){notify(error instanceof Error?error.message:"暂时无法生成文案")}
-    finally{setWriting(false)}
+      } else notify("输入框内容已改变，保留当前文案");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "暂时无法生成文案");
+    } finally {
+      setWriting(false);
+    }
   }
   useEffect(() => {
     if (!menu) return;
@@ -217,7 +236,14 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
   useEffect(() => {
     setMenu(false);
     setTab(0);
+    const incoming = studioVoice ? transferredDraft("live") : "";
+    if (incoming) {
+      setDraft([incoming, ""]);
+      notify("稿件已送达，请核对后再播报");
+      return;
+    }
     if (s.manual) {
+      setRepeat(false);
       setDraft([suggested(target), ""]);
       requestAnimationFrame(() => {
         editor.current?.focus({ preventScroll: true });
@@ -230,10 +256,12 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
     if (!input || s.end) return;
     if (s.fault) return notify("正在重连，请稍后再发送");
     if (pose && s.line?.clipUrl && s.line.until > Date.now()) return notify("本地成片播放期间无法更改动作");
-    if (!pose && tab === 0 && (s.inputOnly || !presenterClip(input))) {
+    if (!pose && tab === 0 && (studioVoice || s.inputOnly || !presenterClip(input))) {
+      if (input.length > MAX_SCRIPT) return notify("超过 20,000 字，请拆成两稿后再发送");
       if (!/[\p{L}\p{N}]/u.test(input)) return notify("请输入可以朗读的文字或数字");
       unlockVoice();
-      update(speakLine(s, Date.now(), input, target?.id));
+      setLastText(input);
+      update(speakLine(s, Date.now(), input, target?.id, !!(repeat && !s.manual && studioVoice)));
       pick("");
       cancelTarget();
       return;
@@ -288,6 +316,24 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
             {label}
           </button>
         ))}
+        {studioVoice && (
+          <button
+            className="go-create"
+            title="将输入框、当前口播或上次稿件送回映作编辑"
+            onClick={() => {
+              const text = draft[0].trim() || (s.line?.live ? s.line.text : lastText);
+              if (s.line?.live && !confirm("返回创作将停止本次口播，继续吗？")) return;
+              try {
+                if (text) transferDraft(text, "create");
+                else location.assign("/create");
+              } catch {
+                notify("未能送回，请检查稿件长度和浏览器存储");
+              }
+            }}
+          >
+            内容创作 ↗
+          </button>
+        )}
       </div>
       {tab === 2 ? (
         <div className="poses">
@@ -330,9 +376,8 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
             <textarea
               aria-label={tab ? "导演指令" : "口播内容"}
               ref={editor}
-              onPointerDown={tab === 0 ? unlockVoice : undefined}
               disabled={!!s.end}
-              maxLength={200}
+              maxLength={tab ? 200 : undefined}
               value={draft[tab]}
               placeholder={
                 s.end
@@ -341,7 +386,7 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
                     ? "输入引导意图，如「讲解核销规则」（关键词匹配演示）"
                     : s.manual
                       ? "输入要回复的内容…"
-                      : "输入台词，按回车开口。Shift + 回车换行…"
+                      : "粘贴长稿，回车播出 · Shift + 回车换行…"
               }
               onChange={(e) => setDraft(draft.map((t, i) => (i === tab ? e.target.value : t)))}
               onKeyDown={(e) => {
@@ -369,8 +414,33 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
                   只播输入
                 </label>
               )}
-              {!tab && (studioVoice?<button className="ai-copy" type="button" disabled={writing||!!s.end} onClick={writeCopy}>{writing?"生成中…":"✦ AI 写口播"}</button>:<small>系统语音 · 估算口型</small>)}
-              <span>{draft[tab].length} / 200</span>
+              {!tab && studioVoice && !s.manual && (
+                <label title="从下一次发送开始，播完整篇再循环。接管或停止即结束。">
+                  <input
+                    type="checkbox"
+                    checked={repeat}
+                    disabled={!!s.end}
+                    onChange={(e) => setRepeat(e.target.checked)}
+                  />
+                  循环
+                </label>
+              )}
+              {!tab &&
+                (studioVoice ? (
+                  <button className="ai-copy" type="button" disabled={writing || !!s.end} onClick={writeCopy}>
+                    {writing ? "生成中…" : "✦ AI 写口播"}
+                  </button>
+                ) : (
+                  <small>系统语音 · 估算口型</small>
+                ))}
+              {!tab && studioVoice && !draft[0] && lastText && (
+                <button type="button" className="recover" onClick={() => pick(lastText)}>
+                  取回稿件
+                </button>
+              )}
+              <span className={draft[tab].length > MAX_SCRIPT ? "over-limit" : ""}>
+                {draft[tab].length} / {tab ? 200 : "20,000"}
+              </span>
             </div>
           </div>
           <div className="split quick-actions">
@@ -434,12 +504,14 @@ export function Controls({ s, target, cancelTarget, update, notify }: ControlsPr
               {tab
                 ? "发送指令"
                 : s.line?.live
-                  ? "换句播报"
+                  ? "替换播报"
                   : s.manual
                     ? "发送口播"
-                    : s.inputOnly
-                      ? "开口说话"
-                      : "立即插播"}
+                    : repeat && studioVoice
+                      ? "循环播报"
+                      : s.inputOnly
+                        ? "开口说话"
+                        : "立即插播"}
             </button>
           </div>
         </>

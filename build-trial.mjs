@@ -38,7 +38,7 @@ const notices = await Promise.all(
 );
 const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>映场 · 数字人直播导播台</title>
+<title>映作 · 数字人直播导播台</title>
 <style>${css}</style></head><body><div id="root"></div>${manifest}
 <script>${js.replaceAll(/<\/script/gi, "<\\/script")}</script>
 <!-- Third-party notices

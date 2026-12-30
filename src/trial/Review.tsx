@@ -79,7 +79,7 @@ export function exportCsv(s: Session, failures = false) {
   const a = document.createElement("a");
   a.href = url;
   a.download =
-    "映场-模拟试播-" +
+    "映作-模拟试播-" +
     (failures ? "失败样例" : "完整复盘") +
     "-" +
     clock(s.start, true).replace(/[: ]/g, "-") +

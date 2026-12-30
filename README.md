@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="docs/assets/studio.png" alt="Yizo home with the Popost creator, the Yingchang rehearsal studio and a shared API connection" width="920">
+  <img src="docs/assets/studio.png" alt="Yizo home with the script editor, the live studio and a shared API connection" width="920">
 </p>
 
 <h1 align="center">Yizo · 映作</h1>
 
 <p align="center">
   A local-first creative workspace for Apple silicon Macs.<br>
-  Create social content with Popost, rehearse a script with a digital presenter, and review operator interventions in one workspace.
+  Create social content, rehearse a script with a digital presenter, and review operator interventions in one workspace.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Yizo-1.0.0-5046e5?style=flat-square" alt="Yizo 1.0.0">
+  <img src="https://img.shields.io/badge/Yizo-1.1.0-5046e5?style=flat-square" alt="Yizo 1.1.0">
   <img src="https://img.shields.io/badge/macOS-Apple%20silicon-161a31?style=flat-square&amp;logo=apple&amp;logoColor=white" alt="Apple silicon Mac">
   <img src="https://img.shields.io/badge/Node.js-22.14%2B-339933?style=flat-square&amp;logo=node.js&amp;logoColor=white" alt="Node.js 22.14+">
   <img src="https://img.shields.io/badge/local--first-Mandarin%20speech-168f91?style=flat-square" alt="Local Mandarin speech">
@@ -31,25 +31,25 @@
 </p>
 
 > [!NOTE]
-> The public tour includes actual interface captures and a 16-second recording of the synthetic presenter. It accepts no credentials or uploads. To generate content or rehearse your own lines, run the local app.
+> The public tour includes actual interface captures and a 34-second recording of the synthetic presenter. It accepts no credentials or uploads. To generate content or rehearse your own lines, run the local app.
 
 > [!IMPORTANT]
 > **Experimental desktop release for noncommercial use.** Rehearsal messages, store promotions and interruptions are simulated. AI Hub Max features depend on your account permissions and may incur provider fees. Review the [component notices](THIRD_PARTY.md) before redistribution.
 
 ## What is Yizo?
 
-Yizo connects two local workspaces. In Popost, start with a brief, a link or reference files to prepare a social post. In Yingchang (映场), paste the script and listen to a Mandarin presenter speak while you adjust gestures, respond to a mock customer and review the resulting log.
+Yizo connects two local workspaces. Draft up to 20,000 characters or import a UTF-8 text file. Send the draft to the live studio and listen to a Mandarin presenter speak while you adjust gestures, respond to a mock customer and review the resulting log.
 
-One AI Hub Max connection supplies compatible chat, image and video models to Popost and the script assistant in Yingchang. Speech synthesis, facial movement and rehearsal controls run locally. The connection screen shows which capabilities your key actually unlocks.
+One AI Hub Max connection supplies compatible chat, image and video models to the creative tools and script assistant. Speech synthesis, facial movement and rehearsal controls run locally. The connection screen shows which capabilities your key actually unlocks.
 
 ## Five components
 
 | Component | Everyday use | Runs on |
 | --- | --- | --- |
 | [Yizo workspace](app/home.html) | Open either studio, see connection status and manage a shared key. | Mac |
-| [Popost workbench](Popost/demo) | Prepare copy, work with reference materials and use canvas or video tools. | Local host and selected provider |
+| [Content studio](app/create.html) | Prepare copy, work with reference materials and use canvas or video tools. | Local host and selected provider |
 | [Model connector](app/shared.mjs) | Discover compatible models and draft a short spoken script from supplied facts. | AI Hub Max |
-| [Yingchang presenter](src/trial) | Speak custom lines, trigger gestures, play clips and override narration. | Mac |
+| [Digital presenter](src/trial) | Speak custom lines, trigger gestures, play clips and override narration. | Mac |
 | [Rehearsal review](src/trial/Review.tsx) | Tag incidents, inspect intervention frequency and export annotated CSV files. | Browser |
 
 ## Online demo vs. local installation
@@ -57,9 +57,9 @@ One AI Hub Max connection supplies compatible chat, image and video models to Po
 | Capability | Online demo | Local installation |
 | --- | --- | --- |
 | Explore the two workspaces | Screenshot tour | Interactive interfaces |
-| Watch the presenter | 16-second sample | Custom speech and 30 scenario clips |
+| Watch the presenter | 34-second sample | Custom speech, audio-driven short videos and 30 scenario clips |
 | Use your own API key | No | Optional shared connection |
-| Create images and videos | No | Requires a supported service and access |
+| Generate cloud images and video | No | Requires a supported service and access |
 | Simulate handoffs and export reports | No | Yes |
 | Publish a real broadcast | No | No |
 
@@ -76,7 +76,7 @@ The release includes Node.js, Python, OpenCode, Popost, FFmpeg, the Chinese spee
 1. Download [Yizo-macOS-arm64.zip](https://github.com/shangjing123/yizo/releases/latest/download/Yizo-macOS-arm64.zip) from [Releases](https://github.com/shangjing123/yizo/releases). Choose this asset instead of GitHub's source archive.
 2. Extract the entire folder on the Mac. Keep its files together.
 3. Double-click **打开映作.command**. The launcher opens [the local workspace](http://127.0.0.1:14317/). Leave the terminal open while using the app.
-4. Select **进入映场 → 快捷话术 → 四种手势连播 → 开口说话** for a first rehearsal. No sign-in is needed.
+4. Select **进入导播台 → 快捷话术 → 四种手势连播 → 开口说话** for a first rehearsal. No sign-in is needed.
 
 This build has not been notarized by Apple. macOS security settings may restrict execution.
 
@@ -102,17 +102,19 @@ Open `http://127.0.0.1:14317/` in your browser. Press Control+C in the launcher 
 
 ## How to use the workspaces
 
-### Popost content creation
+### Content creation and short video
 
-Open **进入 Popost** and enter a brief or add files. For example, ask for three variations of an announcement about a weekend voucher. Check the model and reference material before approving a media request. The native editor opens when a supported tool returns a canvas or Studio link.
+Open **开始创作**. Choose **送到导播台** to send your draft to the presenter or **图文和视频创作** to continue in the native editor. For example, ask for three variations of an announcement about a weekend voucher. Check the model and reference material before approving a media request. The native editor opens when a supported tool returns a canvas or Studio link.
+
+Choose **原声重演** to reperform the sound from an authorized file (0.5–90 seconds, up to 120 MB) with the built-in host. Audio energy and frequency estimate lip movement. The output uses a new scene and gestures. In-place face replacement is unsupported. Alternatively, use up to 350 characters of new dialogue with synthesized timing and subtitles. Keep the tab visible, then save the 720×1280 MP4 or WebM.
 
 ### AI script assistant
 
-In **映场**, enter the verified offer, eligible dates and exclusions. Select **AI 写口播** and confirm the provider request. The result replaces the draft only if the text has not changed. Review prices and policy claims before pressing Enter.
+In **直播导播台**, enter the verified offer, eligible dates and exclusions. Select **AI 写口播** and confirm the provider request. The result replaces the draft only if the text has not changed. Review prices and policy claims before pressing Enter.
 
 ### Digital presenter
 
-Choose **只播输入** to speak only the lines you send. Shift+Enter inserts a line break. The audio clock drives mouth shapes and speech emphasis. Choose **主播动作** to wave, form a heart, show the fixed ¥100 demonstration voucher or explain with open palms. A manual gesture does not restart speech.
+Choose **只播输入** to speak only the lines you send. Shift+Enter inserts a line break. Enable **循环** before starting a repeated reading. Pause or take over at any point. Keep the Mac awake. Continuous 24-hour operation has not been verified. Choose **商品场景** to pin an offer, play a music bed or lower the main voice while an assistant clip plays. The fixed voucher is suppressed in that mode. Choose **主播动作** to wave, form a heart, show the fixed ¥100 demonstration voucher or explain with open palms. A manual gesture does not restart speech.
 
 ### Handoff and review
 

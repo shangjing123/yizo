@@ -19,7 +19,7 @@ export function Brand() {
           strokeLinecap="round"
         />
       </svg>
-      映场
+      映作
     </div>
   );
 }

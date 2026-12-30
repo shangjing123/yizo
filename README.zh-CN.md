@@ -2,30 +2,30 @@
 <h1 align="center">映作 Yizo</h1>
 <p align="center">一个本地工作台，串起内容创作、数字人试播和人工接管复盘。</p>
 <p align="center">
-  <img src="https://img.shields.io/badge/Yizo-1.0.0-5046e5?style=flat-square" alt="Yizo 1.0.0">
+  <img src="https://img.shields.io/badge/Yizo-1.1.0-5046e5?style=flat-square" alt="Yizo 1.1.0">
   <img src="https://img.shields.io/badge/macOS-Apple%20silicon-161a31?style=flat-square&amp;logo=apple" alt="Apple silicon">
   <a href="https://github.com/shangjing123/yizo/actions/workflows/ci.yml"><img src="https://github.com/shangjing123/yizo/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 <p align="center"><a href="https://shangjing123.github.io/yizo/"><strong>在线体验</strong></a> · <a href="https://github.com/shangjing123/yizo/releases/latest/download/Yizo-macOS-arm64.zip"><strong>下载 Mac 版</strong></a> · <a href="https://github.com/shangjing123/yizo/issues"><strong>反馈问题</strong></a> · <a href="README.md">English</a></p>
 
 > [!NOTE]
-> 在线页展示真实界面和 16 秒录制样片，不收集密钥。自己的台词、附件和创作需求请在本机应用内使用。
+> 在线页展示真实界面和 34 秒合成样片，不收集密钥。自己的台词、附件和创作需求请在本机应用内使用。
 
 > [!IMPORTANT]
 > 当前为非商业体验版。云端生成可能计费，功能取决于模型权限。演示中的人物和声音由 AI 合成，商业场景、互动与试播指标为模拟数据。
 
 ## 映作是什么？
 
-映作将 Popost 创作工作台与映场导播台放进同一个本机应用。先做内容，再把台词交给虚拟主播小映，检查口型、手势和节奏，最后演练如何处理价格异议或售后客诉。
+映作把内容创作和数字人直播放进一个本机应用。先做内容，再把台词交给虚拟主播小映，检查口型、手势和节奏，最后演练如何处理价格异议或售后客诉。
 
 ## 五个组件
 
 | 组件 | 日常用途 | 运行位置 |
 | --- | --- | --- |
 | [映作首页](app/home.html) | 打开两个工作台，查看共享连接状态 | Mac 本机 |
-| [Popost](Popost/demo) | 对话、图文创作、视频工具和原生编辑器 | 本机宿主及所选服务商 |
+| [内容创作](app/create.html) | 对话、图文创作、视频工具和原生编辑器 | 本机宿主及所选服务商 |
 | [模型连接](app/shared.mjs) | 读取可用模型，支持用商品要点生成短稿 | AI Hub Max |
-| [映场](src/trial) | 主播朗读、口型、手势、片库和人工接管 | 本机 |
+| [直播导播台](src/trial) | 主播朗读、口型、手势、片库和人工接管 | 本机 |
 | [试播复盘](src/trial/Review.tsx) | 标注事件、核对介入次数和导出 CSV | 本机浏览器 |
 
 ## 在线体验与本机安装
@@ -46,12 +46,12 @@ Apple 芯片 Mac、约 3 GB 可用磁盘空间、支持 WebGL 2 的浏览器。�
 
 1. 从 [Releases](https://github.com/shangjing123/yizo/releases/latest) 下载 **Yizo-macOS-arm64.zip**。GitHub 自动生成的 Source code 包不含运行组件。
 2. 完整解压，双击「打开映作.command」。保留终端，访问 [映作首页](http://127.0.0.1:14317/)。应用未经过 Apple 公证，部分设备可能限制运行。
-3. 点「进入映场 → 快捷话术 → 四种手势连播 → 开口说话」，体验本机合成。
+3. 点「进入导播台 → 快捷话术 → 四种手势连播 → 开口说话」，体验本机合成。
 4. 如需云端创作，在首页连接一次 AI Hub Max Key。选择保存到 macOS 钥匙串后，重启将尝试恢复。仅本次使用可取消勾选。
 
 ### 从界面启动
 
-从首页选「进入 Popost」或「进入映场」。对话、生图、视频与 AI 写口播复用一份连接，图像或视频无权限时对应能力停用。可在「管理连接」移除密钥。
+从首页选「开始创作」或「进入导播台」。对话、生图、视频与 AI 写口播复用一份连接，图像或视频无权限时对应能力停用。可在「管理连接」移除密钥。
 
 ### 从命令行启动
 
@@ -63,9 +63,11 @@ Apple 芯片 Mac、约 3 GB 可用磁盘空间、支持 WebGL 2 的浏览器。�
 
 ## 使用工作台
 
-### Popost 内容创作
+### 内容创作与原声重演
 
-输入需求或选择参考素材。核对授权与费用再提交外部模型任务。编辑器链接返回后可在工作台继续编辑。
+导入 UTF-8 TXT 或粘贴最多 20,000 字的台词，点「送到导播台」。点导播台的「内容创作」可带回原稿。需要图文或视频素材时，打开专业编辑器。核对授权与费用再提交外部模型任务。编辑器链接返回后可在工作台继续编辑。
+
+「原声重演」可导入 0.5–90 秒、120 MB 以内的授权视频或音频，让小映根据声音重新出镜。只使用原声，按音量和频率估算口型。原人物、场景及动作不会保留。也可选择 350 字以内的台词合成，按音素驱动并加字幕。保持页面可见，完成后下载 720×1280 MP4 或 WebM。
 
 ### AI 写口播
 
@@ -73,7 +75,9 @@ Apple 芯片 Mac、约 3 GB 可用磁盘空间、支持 WebGL 2 的浏览器。�
 
 ### 数字人试播
 
-按回车发送，Shift + 回车换行。「主播动作」可切换挥手、举券、摊手和比心。道具券面固定为 ¥100。关闭「只播输入」可恢复循环。
+按回车发送，Shift + 回车换行。长稿逐句合成，勾选「循环」后发出即整篇反复播报，可随时暂停、停止或人工接管。避免休眠和关页。尚未验证连续 24 小时运行。
+
+预览下点「商品场景」可配图、设价、播放配乐和助播录音。场景内不显示固定百元券。纯净模式下，「主播动作」可切换挥手、举券、摊手和比心。道具券面固定为 ¥100。关闭「只播输入」可恢复系统演示。
 
 ### 人工接管与复盘
 

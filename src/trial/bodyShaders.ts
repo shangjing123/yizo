@@ -4,6 +4,7 @@ export const vertex = `#version 300 es
 precision highp float; precision highp int;
 in vec2 grid;
 uniform int kind;
+uniform float framing;
 uniform vec4 rect;
 uniform vec4 chest; // sway, inhale, yaw, forward lean
 uniform vec4 shoulders; // left/right lift and elbow excursion
@@ -109,6 +110,7 @@ void main(){
   }
   if(kind==1)pos.xy=vec2(487.,1000.)+(pos.xy-vec2(487.,1000.))/(1.-delta/distanceToLens);
   pos.xy+=shadow;
+  if(kind!=0) pos.xy=vec2(470.5,1672.)+(pos.xy-vec2(470.5,1672.))*framing;
   vec2 clip=pos.xy/vec2(941.,1672.)*2.-1.;
   gl_Position=vec4(clip.x,-clip.y,-pos.z/1490.,1.);
 }`;
@@ -116,6 +118,7 @@ void main(){
 export const fragment = `#version 300 es
 precision highp float; precision highp int;
 uniform int kind;
+uniform float framing;
 uniform int recorded;
 uniform sampler2D photo, matte, face;
 uniform vec4 armL,armR;
@@ -186,7 +189,7 @@ void main(){
   }
   // Blend the captured wrist texture into the articulated forearm.
   if(kind==1){
-    vec2 frag=vec2(gl_FragCoord.x,1672.-gl_FragCoord.y)-vec2(-8.,18.);
+    vec2 frag=vec2(470.5,1672.)+vec2(gl_FragCoord.x-470.5,-gl_FragCoord.y)/framing-vec2(-8.,18.);
     color*=1.-.103*max(contact(armL,frag),contact(armR,frag));
   }
   if(kind==4)alpha*=1.-smoothstep(560.,600.,uv.y);

@@ -1,35 +1,35 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f9faff"><meta name="description" content="映作 Yizo 将 Popost 内容创作与映场数字人试播放在一个本地工作台。使用 Mac 制作图文和视频，用数字人验证口播、手势与人工接管。">
-<title>映作 Yizo · 从内容创作到数字人试播</title>
+<meta name="theme-color" content="#f9faff"><meta name="description" content="映作支持长稿连续播报、数字人试播和原声重演。使用 Mac 制作图文和视频，用数字人验证口播、手势与人工接管。">
+<title>映作 · 从内容创作到数字人试播</title>
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="yizo.css"><script src="yizo.js" defer></script>
 </head><body>
-<header><nav class="wrap"><a class="brand" href="./"><img src="assets/mark.svg" alt=""><b>Yizo</b> 映作</a>
+<header><nav class="wrap"><a class="brand" href="./"><img src="assets/mark.svg" alt=""><b>映作</b></a>
 <div class="navlinks"><a href="#tour">产品体验</a><a href="#start">快速开始</a><a href="#faq">常见问题</a></div>
 <a class="git" href="https://github.com/shangjing123/yizo">GitHub <span>↗</span></a></nav></header>
 <main>
 <section class="intro wrap">
  <div class="copy">
- <div class="version"><i></i> v1.0　·　Apple 芯片 Mac</div>
+ <div class="version"><i></i> v1.1　·　Apple 芯片 Mac</div>
  <h1>写好内容，<br><span>让数字人试播。</span></h1>
- <p>在 Popost 里制作图文和视频，把文案交给映场的小映。听她怎么说，看手势跟不跟得上，再演练一次人工接管。</p>
- <div class="buttons"><a class="primary" data-download href="https://github.com/shangjing123/yizo/releases/latest/download/Yizo-macOS-arm64.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> 下载 Mac 版</a><button id="watch"><span>▷</span> 看 16 秒实录</button></div>
+ <p>把两万字长稿交给小映，分句播报、循环讲解，随时接管。也能用一段自己的原声，让小映重新出镜。</p>
+ <div class="buttons"><a class="primary" data-download href="https://github.com/shangjing123/yizo/releases/latest/download/Yizo-macOS-arm64.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> 下载 Mac 版</a><button id="watch"><span>▷</span> 看 34 秒样片</button></div>
  <small>本机口播可离线使用　·　云端创作可选接入 AI Hub Max</small>
  </div>
  <div class="stage">
  <div class="orb"></div>
- <div class="paper"><div class="topline"><i></i> Popost <span>文案草稿</span></div><strong>星悦广场 · 周末团购</strong><p>今天这张一百元代金券，直播间只要七十九元。</p><div class="line"></div><div class="line short"></div><div class="mini">✓　准备试播</div></div>
+ <div class="paper"><div class="topline"><i></i> 映作 <span>文案草稿</span></div><strong>星悦广场 · 晚餐时间</strong><p>单人鸡肉煲，米饭和饮料都算在里面。</p><div class="line"></div><div class="line short"></div><div class="mini">✓　准备试播</div></div>
  <div class="phone">
- <video id="reel" src="assets/demo.mp4" playsinline preload="metadata" muted loop aria-label="小映挥手、展示百元券、摊手讲解和比心的合成试播实录"></video>
+ <video id="reel" src="assets/demo.mp4" playsinline preload="metadata" muted loop aria-label="小映展示商品卡并讲解晚餐团购的合成试播样片"></video>
  <button id="pause" aria-label="暂停静音预览">Ⅱ</button></div>
- <div class="sound"><b>映场试播</b><span id="wave"></span><strong>00:16</strong></div>
+ <div class="sound"><b>数字人试播</b><span id="wave"></span><strong>00:34</strong></div>
  </div>
 </section>
 <section id="tour" class="wrap tour">
  <div class="sectionhead"><div><div class="over">01　/　WORKSPACE</div><h2>一个入口，两个工作台</h2></div>
- <div class="tabs" role="group" aria-label="查看产品截图"><button aria-pressed="true" data-index="0">映作首页</button><button data-index="1">Popost 创作</button><button data-index="2">映场试播</button></div></div>
- <div class="browser"><div class="rail"><i></i><i></i><i></i><span>Yizo Studio　/　本机应用预览</span></div>
+ <div class="tabs" role="group" aria-label="查看产品截图"><button aria-pressed="true" data-index="0">映作首页</button><button data-index="1">内容创作</button><button data-index="2">数字人试播</button></div></div>
+ <div class="browser"><div class="rail"><i></i><i></i><i></i><span>映作　/　本机应用预览</span></div>
  <img id="preview" src="assets/studio.png" alt="映作首页的双工作台与共享密钥设置" loading="lazy" width="1440" height="960"></div>
  <div class="desc"><span id="index">01　/　03</span><p id="desc">在本机连接一次 API Key。可用模型会按对话、图片和视频分别显示。</p></div>
 </section>
@@ -37,20 +37,22 @@
  <div class="over">02　/　GET STARTED</div><h2>第一次使用映作</h2>
  <div class="steps">
  <article><em>01</em><h3>解压后双击启动</h3><p>下载 <a data-download href="https://github.com/shangjing123/yizo/releases/latest/download/Yizo-macOS-arm64.zip">Mac 安装包</a>。解压整个文件夹，双击「打开映作.command」。工作台会在浏览器里打开。</p></article>
- <article><em>02</em><h3>先让小映开口</h3><p>进入映场，选择「快捷话术 → 四种手势连播」，点「开口说话」。也可以自己写一段话，按回车播报。</p></article>
- <article><em>03</em><h3>按需接入创作模型</h3><p>在本机首页连接 AI Hub Max。用 Popost 做内容，或在映场点「AI 写口播」。核对稿件后再发送。</p></article>
+ <article><em>02</em><h3>先让小映开口</h3><p>在「内容创作」里填入示例，送到导播台。核对稿件，按回车播报。勾选「循环」可反复讲解。</p></article>
+ <article><em>03</em><h3>按需接入创作模型</h3><p>在本机首页连接 AI Hub Max。两端共用一个密钥。本机口播和视频重演无需密钥。</p></article>
  </div>
 </div></section>
 <section id="faq" class="wrap faq">
  <div><div class="over">03　/　QUESTIONS</div><h2>常见问题</h2></div>
  <div>
- <details open><summary>一把密钥能用哪些功能？</summary><p>Popost 的对话、生图、视频与映场的 AI 写稿共用 AI Hub Max 密钥。可用模型和费用由服务商与账户权限决定。未匹配的能力会明确标出。本机朗读、手势和复盘无需密钥。</p></details>
+ <details open><summary>一把密钥能用哪些功能？</summary><p>内容创作的对话、生图、视频与导播台的 AI 写稿共用 AI Hub Max 密钥。可用模型和费用由服务商与账户权限决定。未匹配的能力会明确标出。本机朗读、手势和复盘无需密钥。</p></details>
  <details><summary>API Key 保存在哪里？</summary><p>只在下载后的本机应用内填写，可选择保存到 macOS 钥匙串，或仅保留到本次服务退出。在「管理连接」中可以删除。这个介绍页没有密钥输入框。使用云端功能时，提交的文字与相关素材会发送给所选服务商。</p></details>
+ <details><summary>可连续播多久？</summary><p>单篇最多 20,000 字，可整篇循环、暂停和接管。在电脑保持唤醒、浏览器和应用持续运行时使用。已完成整篇循环演练，尚未验证连续 24 小时的稳定性。</p></details>
+ <details><summary>原声重演能换脸吗？</summary><p>选择 90 秒以内的授权视频，小映会按音轨重新出镜，生成竖屏视频。原画面、人物动作和服装不会保留。带配乐的多人原声可能影响口型。也可输入 350 字内的文本生成带字幕的口播短片。</p></details>
  <details><summary>试播会推送到我的直播间吗？</summary><p>不会。片库含 30 条演示视频。弹幕、客诉和故障属于模拟演练，操作员接管文案后仍由小映发声。试播数据不代表实际投放或经营结果。</p></details>
  <details><summary>哪些设备可以运行？</summary><p>桌面包为 Apple 芯片 Mac 制作，建议用支持 WebGL 2 的 Chrome。安装包未经过 Apple 公证，设备可能限制运行。手机与其他电脑可查看页面中的试播实录。</p></details>
  </div>
 </section>
 </main>
-<footer><div class="wrap"><a class="brand" href="./"><img src="assets/mark.svg" alt=""><b>Yizo</b> 映作</a><span>本机体验版　·　演示人物及语音由 AI 合成</span><a href="https://github.com/shangjing123/yizo/issues">反馈问题 ↗</a></div></footer>
-<dialog id="viewer"><button id="close" aria-label="关闭视频">×</button><video controls playsinline preload="none" src="assets/demo.mp4" aria-label="映场数字人带声演示"></video></dialog>
+<footer><div class="wrap"><a class="brand" href="./"><img src="assets/mark.svg" alt=""><b>映作</b></a><span>本机体验版　·　演示人物及语音由 AI 合成</span><a href="https://github.com/shangjing123/yizo/issues">反馈问题 ↗</a></div></footer>
+<dialog id="viewer"><button id="close" aria-label="关闭视频">×</button><video controls playsinline preload="none" src="assets/demo.mp4" aria-label="映作数字人带声演示"></video></dialog>
 </body></html>

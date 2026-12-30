@@ -37,7 +37,8 @@ import {
 import { Avatar, Brand, Channel, Modal, Wave } from "./ui";
 import Preview from "./Preview";
 import { presenterReady } from "./presenter";
-import { studioVoice } from "./liveVoice";
+import type { Progress } from "./rundown";
+import { studioVoice, pauseVoice } from "./liveVoice";
 import { Annotation, Monitor, Review } from "./Review";
 import { Controls, Queue } from "./Controls";
 
@@ -136,11 +137,21 @@ function Intervene({
 
 type Dialog = "help" | "settings" | "take" | "end" | "new" | "annotate";
 export default function Console() {
-  const [sessions, setSessions] = useState(load);
+  const [sessions, setSessions] = useState(() => {
+    const list = load();
+    try {
+      if (studioVoice && list[0].end && sessionStorage.getItem("yizo-transfer-live"))
+        return [{ ...createSession(Date.now()), inputOnly: true }, ...list];
+    } catch {}
+    return list;
+  });
   const [presenterIndex, setPresenterIndex] = useState(0);
   const s = presenterReady ? { ...sessions[0], presenterIndex } : sessions[0];
   const [now, tick] = useState(Date.now);
-  const [speaking, setSpeaking] = useState(0);
+  const [speaking, setSpeaking] = useState<Progress & { id: number }>();
+  const [paused, setPaused] = useState<number>();
+  const isPaused = !!paused && paused === s.line?.until;
+  const activeLine = !!speaking && speaking.id === s.line?.until ? speaking : undefined;
   const [page, setPage] = useState(0);
   const [selected, select] = useState(s.start);
   const review = sessions.find((item) => item.start === selected) ?? s;
@@ -272,14 +283,19 @@ export default function Console() {
   const viewed = page ? review : s;
   const { ms } = stats(viewed, now);
   const { phase, text } = current(s, now);
-  const live = s.line?.live && s.line.until > now;
+  const live = !!s.line?.live;
   const idle = phase === "等待输入" || phase === "等待人工口播";
 
   return (
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <Brand />{studioVoice&&<a href="/" className="yizo-home">映作首页</a>}
+          <Brand />
+          {studioVoice && (
+            <a href="/" className="yizo-home">
+              首页
+            </a>
+          )}
           <div className="separator" />
           <nav>
             {["直播导播台", "试播复盘"].map((label, i) => (
@@ -420,21 +436,44 @@ export default function Console() {
                   <strong>
                     <AudioLines size={18} />
                     {live
-                      ? speaking === s.line?.until
-                        ? "小映正在说话"
+                      ? activeLine
+                        ? (isPaused ? "已暂停 " : "") +
+                          (s.line?.repeat ? "第" + activeLine.round + "轮 · " : "") +
+                          activeLine.index +
+                          " / " +
+                          activeLine.count +
+                          " 句"
                         : "正在合成语音…"
                       : (labels[phase] ?? phase)}
                   </strong>
                   {live ? (
-                    <button className="live-stop" onClick={() => release(s.line!.until)}>
-                      <Square size={11} fill="currentColor" />
-                      停止口播
-                    </button>
+                    <div className="voice-actions">
+                      {studioVoice && activeLine && (
+                        <button
+                          className="hold"
+                          onClick={async () => {
+                            const id = s.line!.until;
+                            try {
+                              await pauseVoice(!isPaused);
+                              setPaused(isPaused ? undefined : id);
+                            } catch {
+                              notify("暂停失败，请检查浏览器音频权限");
+                            }
+                          }}
+                        >
+                          {isPaused ? "继续" : "暂停"}
+                        </button>
+                      )}
+                      <button className="live-stop" onClick={() => release(s.line!.until)}>
+                        <Square size={11} fill="currentColor" />
+                        停止口播
+                      </button>
+                    </div>
                   ) : (
                     !s.end && !idle && <Wave />
                   )}
                 </div>
-                <p className="scroll">{text}</p>
+                <p className="scroll">{live ? activeLine?.text || "正在准备第一句…" : text}</p>
               </div>
               <button className="btn primary take" disabled={!!s.end} onClick={() => intervene()}>
                 {s.manual ? <RotateCcw /> : <Hand />}
@@ -534,12 +573,13 @@ export default function Console() {
         </Modal>
       )}
       {modal === "help" && (
-        <Modal title="映场试播指南" close={close}>
+        <Modal title="映作试播指南" close={close}>
           <div className="callout">
             这是本地交互演示。主播形象由 AI 合成，观众、网络状态与异常均为模拟，未连接抖音或真实推流服务。
           </div>
           <div>
-            <b>实时口播</b>　输入文字后按回车发送，Shift +
+            <b>实时口播</b>
+            　可输入两万字，选「循环」后整稿反复播报。在数字人状态区暂停或结束。输入文字后按回车发送，Shift +
             回车换行。再发一句会打断当前句。开启「只播输入」后，小映会安静等待下一句。
             {studioVoice
               ? "本机语音模型按发音时间驱动口型。小映会跟随台词和语气做动作，可在「主播动作」里随时切换或关闭自动手势。"

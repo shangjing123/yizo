@@ -79,6 +79,7 @@ export function director() {
     beat: Beat | undefined,
     command?: { pose: string; until: number },
     restrained = false,
+    retail = false,
   ): Posture => {
     const dt = prev < 0 ? 0 : Math.max(0, Math.min(0.075, clock - prev));
     prev = clock;
@@ -88,10 +89,12 @@ export function director() {
       priority = token;
       if (name && actions.find((a) => a[0] === name)?.[1] === mode) since = clock;
     }
-    const manual = actions.find((a) => a[0] === name)?.[1];
+    const override = actions.find((a) => a[0] === name)?.[1];
+    // Keep the fixed 100-yuan prop outside custom offer scenes.
+    const manual=retail && override==="offer" ? "explain" : override;
     if (beat) {
       if (recent !== beat.text || clock - wasTalking > 0.32) {
-        const want = gestureFor(beat.text);
+        const want = retail ? "explain" : gestureFor(beat.text);
         // Keep a reveal through a following clause, and avoid greeting on every sentence.
         const fresh = clock - wasTalking > 0.4;
         const held = clock - lastStart;
@@ -108,7 +111,7 @@ export function director() {
     // Allow a very short greeting or thanks to complete one small gesture.
     const followThrough =
       clock - wasTalking < 0.55 && clock - lastStart < 1.22 && (planned === "wave" || planned === "heart");
-    const soft = restrained ? 0.45 : 1;
+    const soft = restrained ? 0.45 : retail ? 0.73 : 1;
     const energy = beat ? clamp(beat.power) : 0;
     drive = smooth(drive, speaking ? 1 : 0, dt, speaking ? 0.19 : 0.35);
     stress = smooth(stress, energy, dt, energy > stress ? 0.095 : 0.22);
@@ -126,7 +129,9 @@ export function director() {
     const held = clock - lastStart;
     const finished = (planned === "wave" && held > 2.6) || (planned === "heart" && held > 3.9);
     const automatic = (speaking || followThrough) && !restrained && !finished && clock >= restUntil;
-    let target: Gesture | undefined = manual ?? (automatic ? planned : undefined);
+    // Keep steady eye contact between restrained emphasis beats. The audio clock still drives nods.
+    const emphasis = !retail || ((clock + .42*Math.sin(clock*.51)) % 15.5) < 2.45;
+    let target: Gesture | undefined = manual ?? (automatic && emphasis ? (retail ? "explain" : planned) : undefined);
     if (!manual && target === mode && mode === "explain" && travel > 0 && clock - since > 5.3) {
       restUntil = clock + 1.54;
       target = undefined;
